@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vértice Logística — Torre de Controle & Roteirização (Dijkstra)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FDE68A'/%3E%3Cstop offset='50%25' stop-color='%23F59E0B'/%3E%3Cstop offset='100%25' stop-color='%23B45309'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='32,3 58,18 58,46 32,61 6,46 6,18' fill='%23581c87' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M18 22 L32 45 L46 22' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='22' r='3.5' fill='%23FEF3C7'/%3E%3Ccircle cx='46' cy='22' r='3.5' fill='%23FEF3C7'/%3E%3Ccircle cx='32' cy='45' r='4.2' fill='%23F59E0B'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="44" height="44">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FDE68A" />
+                <stop offset="50%" stop-color="#F59E0B" />
+                <stop offset="100%" stop-color="#B45309" />
+              </linearGradient>
+              <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6b21a8" />
+                <stop offset="100%" stop-color="#3b0764" />
+              </linearGradient>
+            </defs>
+            <polygon points="32,3 58,18 58,46 32,61 6,46 6,18" fill="url(#purpleGrad)" stroke="url(#goldGrad)" stroke-width="2.6" />
+            <polygon points="32,9 52,21 52,43 32,55 12,43 12,21" fill="none" stroke="#FDE68A" stroke-opacity="0.22" stroke-width="1" />
+            <path d="M19 22 L32 45 L45 22" fill="none" stroke="url(#goldGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="19" cy="22" r="3.4" fill="#FEF3C7" />
+            <circle cx="45" cy="22" r="3.4" fill="#FEF3C7" />
+            <circle cx="32" cy="45" r="4.2" fill="#F59E0B" stroke="#FEF3C7" stroke-width="1.2" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-name">Vértice Logística</h1>
+            <span class="brand-badge">CONTROL TOWER</span>
+          </div>
+          <p class="brand-sub">Inteligência em Roteirização & Malha Viária · Algoritmo de Dijkstra</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="preset-group">
+          <button class="btn-chip active" id="presetHub" type="button">Transferência Hub RJ</button>
+          <button class="btn-chip" id="presetLastMile" type="button">Last-Mile Icaraí</button>
+        </div>
+        <button class="btn-theme" id="themeToggle" type="button" title="Alternar Tema">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Modo Noturno</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPIs Executivos -->
+    <section class="kpi-grid" aria-label="Indicadores Operacionais">
+      <article class="kpi-card">
+        <span class="kpi-label">Distância Total</span>
+        <strong class="kpi-value" id="kpiDist">0.00 km</strong>
+        <span class="kpi-meta" id="kpiStops">0 trecho(s) otimizado(s)</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Tempo Estimado</span>
+        <strong class="kpi-value" id="kpiTime">0 min</strong>
+        <span class="kpi-meta" id="kpiSpeed">Média de 35 km/h</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Consumo Previsto</span>
+        <strong class="kpi-value" id="kpiFuel">0.00 L</strong>
+        <span class="kpi-meta" id="kpiEfficiency">Rendimento 10.5 km/L</span>
+      </article>
+      <article class="kpi-card kpi-highlight">
+        <span class="kpi-label">Custo Operacional</span>
+        <strong class="kpi-value" id="kpiCost">R$ 0,00</strong>
+        <span class="kpi-meta" id="kpiPrice">Combustível R$ 6,19/L</span>
+      </article>
+    </section>
+
+    <div class="workspace">
+      <!-- Painel Lateral de Controle -->
+      <aside class="sidebar">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Planejamento de Rota</h2>
+            <span class="algo-tag">O((V+E) log V)</span>
+          </div>
+
+          <div class="form-group">
+            <label for="originSelect">Ponto de Origem</label>
+            <select id="originSelect"></select>
+          </div>
+
+          <div class="swap-row">
+            <button type="button" class="btn-swap" id="swapBtn" title="Inverter Origem e Destino">⇅ Inverter Pontos</button>
+          </div>
+
+          <div class="form-group">
+            <label for="destSelect">Ponto de Destino</label>
+            <select id="destSelect"></select>
+          </div>
+
+          <button type="button" class="btn-primary" id="runDijkstraBtn">
+            <span>⚡ Calcular Rota Ótima</span>
+          </button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Parâmetros da Frota</h2>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label for="speedRange">Velocidade Média</label>
+              <span class="mono-val" id="speedVal">35 km/h</span>
+            </div>
+            <input type="range" id="speedRange" min="15" max="80" step="1" value="35" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label for="consumoRange">Consumo do Veículo</label>
+              <span class="mono-val" id="consumoVal">10.5 km/L</span>
+            </div>
+            <input type="range" id="consumoRange" min="5.0" max="20.0" step="0.5" value="10.5" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label for="precoRange">Preço do Combustível</label>
+              <span class="mono-val" id="precoVal">R$ 6,19</span>
+            </div>
+            <input type="range" id="precoRange" min="4.50" max="8.50" step="0.01" value="6.19" />
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Ocorrências Viárias</h2>
+            <button type="button" class="btn-link" id="clearBlocksBtn">Liberar Vias</button>
+          </div>
+          <p class="panel-desc">Clique em qualquer trecho no mapa para simular interdição ou congestionamento.</p>
+          <ul class="blocked-list" id="blockedList">
+            <li class="empty-msg">Nenhuma via interditada no momento.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Área Principal do Grafo e Itinerário -->
+      <section class="main-stage">
+        <div class="panel map-panel">
+          <div class="panel-header map-header">
+            <div>
+              <h2>Malha Regional — São Gonçalo · Niterói · Rio de Janeiro</h2>
+              <p class="panel-desc">Clique nos vértices para definir Origem/Destino ou nas arestas para bloquear vias.</p>
+            </div>
+            <div class="legend">
+              <span><i class="dot dot-origin"></i> Origem</span>
+              <span><i class="dot dot-dest"></i> Destino</span>
+              <span><i class="dot dot-route"></i> Rota Ótima</span>
+              <span><i class="dot dot-block"></i> Bloqueada</span>
+            </div>
+          </div>
+
+          <div class="svg-wrapper">
+            <svg id="graphSvg" viewBox="0 0 860 470" role="img" aria-label="Grafo interativo da malha logística"></svg>
+          </div>
+        </div>
+
+        <div class="bottom-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Itinerário Sequencial Ótimo</h2>
+              <span class="status-pill" id="routeStatus">Rota Ativa</span>
+            </div>
+            <div class="itinerary-steps" id="itinerarySteps"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Expandir Malha (Novo Trecho)</h2>
+            </div>
+            <form id="addEdgeForm" class="edge-form">
+              <div class="edge-row">
+                <input type="text" id="newOrigin" placeholder="Origem (ex: Itaipuaçu)" required />
+                <input type="text" id="newDest" placeholder="Destino (ex: Tribobó)" required />
+              </div>
+              <div class="edge-row">
+                <input type="number" id="newDist" placeholder="Distância (km)" step="0.1" min="0.5" required />
+                <button type="submit" class="btn-secondary">+ Adicionar Trecho</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Desenvolvido por <strong>Fabiana Silva Guimarães</strong> · Ciência da Computação & Técnico em Logística · Motor Python + Interface Web Interativa</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
