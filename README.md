@@ -18,7 +18,7 @@ Inspirado na experiência prática de planejamento de cobertura territorial em c
 
 * **Grafo Regional Interativo (SVG):** Visualização da malha logística entre São Gonçalo, Niterói e Rio de Janeiro com animação passo a passo da varredura do Algoritmo de Dijkstra.
 * **Simulador de Ocorrências Viárias:** Clique em qualquer trecho ou etiqueta de distância no mapa para simular interdições e observar o algoritmo recalcular o desvio em tempo real.
-* **Parâmetros Operacionais Dinâmicos:** Ajuste de velocidade média ($\text{km/h}$), rendimento do veículo ($\text{km/L}$) e preço do combustível ($\text{R\$}$) com atualização instantânea dos KPIs executivos.
+* **Parâmetros Operacionais Dinâmicos:** Ajuste de velocidade média (`km/h`), rendimento do veículo (`km/L`) e preço do combustível (`R$`) com atualização instantânea dos KPIs executivos.
 * **Expansão de Malha:** Cadastro dinâmico de novos bairros e conexões diretamente pela interface.
 * **Modo Editorial & Modo Noturno:** Alternância de tema responsivo para desktop e dispositivos móveis.
 
@@ -27,11 +27,11 @@ Inspirado na experiência prática de planejamento de cobertura territorial em c
 ## ⚙️ Como Funciona o Motor
 
 * **Estrutura de Grafo Ponderado:** Cada ponto de entrega ou hub é representado como um nó, e as vias de ligação são arestas com peso equivalente à quilometragem real.
-* **Algoritmo de Dijkstra com Fila de Prioridade (`heapq`):** Garante complexidade eficiente $O((V + E) \log V)$ para encontrar o menor percurso acumulado.
+* **Algoritmo de Dijkstra com Fila de Prioridade (`heapq`):** Garante complexidade eficiente `O((V + E) log V)` para encontrar o menor percurso acumulado.
 * **Indicadores Operacionais:** Calcula automaticamente:
-  1. Distância total em quilômetros ($\text{km}$);
+  1. Distância total em quilômetros (`km`);
   2. Tempo estimado de percurso com base na velocidade média da via;
-  3. Consumo previsto de combustível ($\text{L}$) e custo financeiro da viagem ($\text{R\$}$).
+  3. Consumo previsto de combustível (`L`) e custo financeiro da viagem (`R$`).
 
 ---
 
